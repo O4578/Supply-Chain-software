@@ -12,6 +12,7 @@ const path = require('path');
 const { conductResearch, RESEARCH_MODES } = require('./lib/research');
 const { providerConfig } = require('./lib/ai');
 const { searchProviders } = require('./lib/search');
+const { MarketCapService, isSymbolSafe } = require('./lib/marketcap');
 const { DiskCache, RateLimiter } = require('./lib/cache');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -38,6 +39,8 @@ function loadEnvFile() {
 
 const cache = new DiskCache(path.join(__dirname, '.cache'));
 const limiter = new RateLimiter({ windowMs: 60_000, max: Number(process.env.RATE_LIMIT_PER_MINUTE || 10) });
+const marketCapService = new MarketCapService(path.join(__dirname, '.cache', 'marketcap'));
+const mcapLimiter = new RateLimiter({ windowMs: 60_000, max: 30 });
 
 function sendJson(response, status, payload) {
   const body = JSON.stringify(payload);
@@ -91,6 +94,7 @@ function healthPayload() {
     ok: true,
     ai: { configured: ai.configured, provider: ai.configured ? ai.provider : null, model: ai.configured ? ai.model : null, error: ai.configured ? null : ai.error },
     search: { providers: searchProviders(), keyless: ['edgar'] },
+    marketcap: { providers: marketCapService.providers(), keyless: ['edgar-shares', 'yahoo-price', 'stooq-price', 'yahoo-quote'] },
     modes: RESEARCH_MODES
   };
 }
@@ -98,6 +102,34 @@ function healthPayload() {
 async function handleApi(request, response, pathname) {
   if (pathname === '/api/health' && request.method === 'GET') {
     return sendJson(response, 200, healthPayload());
+  }
+
+  if (pathname === '/api/marketcap' && request.method === 'GET') {
+    if (!mcapLimiter.allow(request.socket.remoteAddress || 'unknown')) {
+      return sendJson(response, 429, { error: 'Too many market-cap requests. Please wait a moment.' });
+    }
+    const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+    const symbols = url.searchParams.get('symbols') || '';
+    const secTickers = url.searchParams.get('sec') || '';
+    const requested = symbols.split(',')
+      .map(symbol => symbol.trim())
+      .filter(Boolean)
+      .slice(0, 40)
+      .map((symbol, index) => ({ symbol, secTicker: secTickers.split(',')[index] || null }));
+    if (!requested.length) {
+      return sendJson(response, 400, { error: 'Provide at least one ticker via ?symbols=NVDA,MSFT.' });
+    }
+    const invalid = requested.find(entry => !isSymbolSafe(entry.symbol) || (entry.secTicker && !isSymbolSafe(entry.secTicker)));
+    if (invalid) {
+      return sendJson(response, 400, { error: `Invalid ticker format: ${invalid.symbol}${invalid.secTicker ? ` / ${invalid.secTicker}` : ''}.` });
+    }
+    try {
+      const result = await marketCapService.getQuotes(requested);
+      return sendJson(response, 200, result);
+    } catch (error) {
+      console.error('[server] market cap error:', error);
+      return sendJson(response, 502, { error: 'Market capitalization providers are currently unreachable.' });
+    }
   }
 
   if (pathname === '/api/research' && request.method === 'POST') {

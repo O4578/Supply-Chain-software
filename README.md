@@ -14,6 +14,7 @@ suppliers, customers, manufacturing networks and investment opportunities.
 | `backend/lib/search.js` | Live web research: Tavily / Brave / Google CSE / SerpApi plus keyless SEC EDGAR full-text search and page retrieval. |
 | `backend/lib/research.js` | Research orchestration: plan → database context → evidence gathering → grounded report synthesis → citation sanitization. |
 | `backend/lib/db-research.js` | Deterministic research over your own dataset (dataset-only mode with no API keys). |
+| `backend/lib/marketcap.js` | Market capitalization service powering the graph node sizing (SEC EDGAR shares × live price, USD conversion, 12h cache). |
 | `backend/lib/cache.js` | Disk cache for repeated questions + per-client rate limiting. |
 
 ## Quick start (Windows)
@@ -50,6 +51,27 @@ No `npm install` is required — the backend uses only Node.js built-ins.
 - **Dataset-only mode** (no keys): the app still works. Reports are built
   deterministically from your existing company database and its own source
   records — nothing is invented, and the UI clearly labels the mode.
+
+## Market-cap-driven graph node sizing
+
+In the **Explorer** relationship graph every company node is sized by its
+market capitalization on a logarithmic scale (44px–145px), recalculated for
+the companies currently visible. Hovering a node shows the company, ticker,
+market cap (with source and as-of date) and its rank among the displayed
+companies.
+
+- **No key required:** market cap = SEC EDGAR shares outstanding × live price
+  (Yahoo Finance, with a Stooq fallback), converted to USD with live FX rates.
+- **Optional premium key:** set `FMP_API_KEY` (recommended) or
+  `FINNHUB_API_KEY` in `backend/.env` for higher-quality quotes.
+- Results are cached for 12 hours (backend disk cache + browser localStorage).
+- Private companies and companies without reliable data (e.g. Carl Zeiss,
+  STATS ChipPAC, KLM) use a defined default size and are marked
+  **unavailable** — values are never invented.
+- Node size reflects market capitalization, **not** the importance of a
+  supplier relationship; the legend and tooltips say so explicitly.
+- When the page is opened without the backend (file:// mode), the graph falls
+  back to default sizing and says market-cap data is unavailable.
 
 ## How accuracy is enforced
 

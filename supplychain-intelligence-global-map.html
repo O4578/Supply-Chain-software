@@ -186,6 +186,13 @@
     .graph-edge.partner { stroke: var(--violet); }
     .graph-edge.critical { stroke: var(--amber); stroke-width: 3; }
     .graph-legend { display: flex; flex-wrap: wrap; gap: 13px; margin: 9px 0; color: var(--muted); font-size: 11px; }
+    #graph { position: relative; }
+    .graph-tip { position: absolute; z-index: 30; pointer-events: none; max-width: 260px; padding: 9px 11px; background: #0b1526; border: 1px solid #1b8192; border-radius: 8px; box-shadow: 0 10px 26px rgba(0,0,0,.55); color: var(--text); font-size: 11.5px; line-height: 1.45; }
+    .graph-tip strong { font-size: 12.5px; color: #e8f6fb; }
+    .graph-tip .muted { color: var(--muted); font-size: 10.5px; }
+    .graph-tip .cap-line { color: var(--cyan); font-weight: 650; }
+    .mcap-scale { display: inline-flex; align-items: flex-end; gap: 4px; margin-right: 5px; }
+    .mcap-scale i { display: inline-block; width: 9px; border: 1px solid #33445f; background: #101d32; border-radius: 2px; }
 
     .map-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:stretch; margin-top:12px; }
     .world-map-wrap { min-width:0; overflow:hidden; border:1px solid #1b2b45; border-radius:9px; background:#081321; }
@@ -258,41 +265,41 @@
     // Single-file prototype: all app code, styles and seed data are contained here.
     // Relationship records explicitly store supplierId -> customerId for supply links.
     const COMPANIES = [
-      {id:'nvda',name:'NVIDIA',ticker:'NVDA · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: GPUs and AI accelerators',website:'nvidia.com',description:'Fabless designer of GPUs, networking and software for AI, graphics and data centers.'},
-      {id:'tsm',name:'TSMC',ticker:'2330 · TWSE (ADR: TSM · NYSE)',hq:'Hsinchu, TW',country:'Taiwan',industry:'Semiconductor foundry',website:'tsmc.com',description:'Dedicated contract chipmaker that fabricates chips designed by its customers.'},
-      {id:'asml',name:'ASML',ticker:'ASML · Euronext Amsterdam / NASDAQ',hq:'Veldhoven, NL',country:'Netherlands',industry:'Semiconductor equipment',website:'asml.com',description:'Builds lithography systems used to manufacture advanced semiconductors.'},
-      {id:'amd',name:'AMD',ticker:'AMD · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: CPUs and GPUs',website:'amd.com',description:'Fabless designer of CPUs, GPUs and adaptive computing chips.'},
-      {id:'msft',name:'Microsoft',ticker:'MSFT · NASDAQ',hq:'Redmond, US',country:'United States',industry:'Software and cloud',website:'microsoft.com',description:'Software, Azure cloud and devices company.'},
-      {id:'aapl',name:'Apple',ticker:'AAPL · NASDAQ',hq:'Cupertino, US',country:'United States',industry:'Consumer electronics',website:'apple.com',description:'Consumer devices, software and services; designs its own silicon.'},
-      {id:'ssn',name:'Samsung Electronics',ticker:'005930 · KRX',hq:'Suwon, KR',country:'South Korea',industry:'Memory, foundry and devices',website:'samsung.com',description:'Memory, foundry, display and device manufacturer.'},
-      {id:'skh',name:'SK hynix',ticker:'000660 · KRX',hq:'Icheon, KR',country:'South Korea',industry:'Memory semiconductors',website:'skhynix.com',description:'Memory chipmaker producing DRAM and high-bandwidth memory.'},
-      {id:'mu',name:'Micron',ticker:'MU · NASDAQ',hq:'Boise, US',country:'United States',industry:'Memory semiconductors',website:'micron.com',description:'US memory maker producing DRAM and NAND, including HBM.'},
-      {id:'intc',name:'Intel',ticker:'INTC · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: CPUs and foundry',website:'intel.com',description:'CPU designer operating its own fabs and a foundry business.'},
+      {id:'nvda',capSymbol:'NVDA',name:'NVIDIA',ticker:'NVDA · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: GPUs and AI accelerators',website:'nvidia.com',description:'Fabless designer of GPUs, networking and software for AI, graphics and data centers.'},
+      {id:'tsm',capSymbol:'2330.TW',capSecTicker:'TSM',name:'TSMC',ticker:'2330 · TWSE (ADR: TSM · NYSE)',hq:'Hsinchu, TW',country:'Taiwan',industry:'Semiconductor foundry',website:'tsmc.com',description:'Dedicated contract chipmaker that fabricates chips designed by its customers.'},
+      {id:'asml',capSymbol:'ASML',capSecTicker:'ASML',name:'ASML',ticker:'ASML · Euronext Amsterdam / NASDAQ',hq:'Veldhoven, NL',country:'Netherlands',industry:'Semiconductor equipment',website:'asml.com',description:'Builds lithography systems used to manufacture advanced semiconductors.'},
+      {id:'amd',capSymbol:'AMD',name:'AMD',ticker:'AMD · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: CPUs and GPUs',website:'amd.com',description:'Fabless designer of CPUs, GPUs and adaptive computing chips.'},
+      {id:'msft',capSymbol:'MSFT',name:'Microsoft',ticker:'MSFT · NASDAQ',hq:'Redmond, US',country:'United States',industry:'Software and cloud',website:'microsoft.com',description:'Software, Azure cloud and devices company.'},
+      {id:'aapl',capSymbol:'AAPL',name:'Apple',ticker:'AAPL · NASDAQ',hq:'Cupertino, US',country:'United States',industry:'Consumer electronics',website:'apple.com',description:'Consumer devices, software and services; designs its own silicon.'},
+      {id:'ssn',capSymbol:'005930.KS',name:'Samsung Electronics',ticker:'005930 · KRX',hq:'Suwon, KR',country:'South Korea',industry:'Memory, foundry and devices',website:'samsung.com',description:'Memory, foundry, display and device manufacturer.'},
+      {id:'skh',capSymbol:'000660.KS',name:'SK hynix',ticker:'000660 · KRX',hq:'Icheon, KR',country:'South Korea',industry:'Memory semiconductors',website:'skhynix.com',description:'Memory chipmaker producing DRAM and high-bandwidth memory.'},
+      {id:'mu',capSymbol:'MU',name:'Micron',ticker:'MU · NASDAQ',hq:'Boise, US',country:'United States',industry:'Memory semiconductors',website:'micron.com',description:'US memory maker producing DRAM and NAND, including HBM.'},
+      {id:'intc',capSymbol:'INTC',name:'Intel',ticker:'INTC · NASDAQ',hq:'Santa Clara, US',country:'United States',industry:'Semiconductors: CPUs and foundry',website:'intel.com',description:'CPU designer operating its own fabs and a foundry business.'},
       {id:'zeiss',name:'Carl Zeiss',ticker:'Private (foundation-owned)',hq:'Oberkochen, DE',country:'Germany',industry:'Optics and optoelectronics',website:'zeiss.com',description:'Optics group; its semiconductor manufacturing technology unit supplies lithography optics.'},
-      {id:'fox',name:'Foxconn (Hon Hai)',ticker:'2317 · TWSE',hq:'New Taipei, TW',country:'Taiwan',industry:'Electronics manufacturing',website:'foxconn.com',description:'Contract electronics manufacturer and major electronics assembly partner.'},
-      {id:'air',name:'Airbus',ticker:'AIR · Euronext Paris',hq:'Toulouse, FR',country:'France',industry:'Aerospace and defence',website:'airbus.com',description:'European group for commercial aircraft, defence and space.'},
-      {id:'saf',name:'Safran',ticker:'SAF · Euronext Paris',hq:'Paris, FR',country:'France',industry:'Aerospace propulsion and equipment',website:'safran-group.com',description:'Aircraft engines, equipment and defence electronics group.'},
-      {id:'tho',name:'Thales',ticker:'HO · Euronext Paris',hq:'Paris, FR',country:'France',industry:'Defence electronics and avionics',website:'thalesgroup.com',description:'Defence, aerospace and digital-security electronics group.'},
-      {id:'ldo',name:'Leonardo',ticker:'LDO · Borsa Italiana',hq:'Rome, IT',country:'Italy',industry:'Aerospace and defence',website:'leonardo.com',description:'Italian aerospace, defence and security group.'},
-      {id:'rhm',name:'Rheinmetall',ticker:'RHM · XETRA',hq:'Düsseldorf, DE',country:'Germany',industry:'Defence and automotive technology',website:'rheinmetall.com',description:'German defence and automotive technology group.'},
-      {id:'sie',name:'Siemens',ticker:'SIE · XETRA',hq:'Munich, DE',country:'Germany',industry:'Industrial automation and software',website:'siemens.com',description:'Industrial automation, infrastructure and software group.'},
-      {id:'wistron',name:'Wistron',ticker:'3231 · TWSE',hq:'New Taipei, TW',country:'Taiwan',industry:'Electronics manufacturing services',website:'wistron.com',description:'Electronics design and manufacturing services provider; named by NVIDIA as an assembly, testing and packaging contractor.'},
-      {id:'fabrinet',name:'Fabrinet',ticker:'FN · NYSE',hq:'Pathum Thani, TH',country:'Thailand',industry:'Optical, electronic and electromechanical manufacturing',website:'fabrinet.com',description:'Advanced optical and electronic manufacturing services provider; named by NVIDIA as a contractor for final-product assembly, testing and packaging.'},
-      {id:'gf',name:'GlobalFoundries',ticker:'GFS · NASDAQ',hq:'Malta, US',country:'United States',industry:'Semiconductor foundry',website:'gf.com',description:'Specialty semiconductor foundry named by AMD and Qualcomm as a manufacturing foundry.'},
-      {id:'umc',name:'United Microelectronics Corporation',ticker:'2303 · TWSE',hq:'Hsinchu, TW',country:'Taiwan',industry:'Semiconductor foundry',website:'umc.com',description:'Global semiconductor foundry; named by AMD as a foundry for programmable logic device ICs.'},
-      {id:'qcom',name:'Qualcomm',ticker:'QCOM · NASDAQ',hq:'San Diego, US',country:'United States',industry:'Semiconductors: mobile, RF, automotive and connectivity',website:'qualcomm.com',description:'Fabless semiconductor and wireless technology company with a disclosed global manufacturing and assembly network.'},
-      {id:'amkr',name:'Amkor Technology',ticker:'AMKR · NASDAQ',hq:'Tempe, US',country:'United States',industry:'Semiconductor packaging and test',website:'amkor.com',description:'Semiconductor packaging and test services provider named by Qualcomm as a primary assembly and test supplier.'},
-      {id:'aseh',name:'ASE Technology Holding',ticker:'3711 · TWSE',hq:'Kaohsiung, TW',country:'Taiwan',industry:'Semiconductor assembly, packaging and test',website:'aseglobal.com',description:'Semiconductor assembly and test group; Qualcomm lists Advanced Semiconductor Engineering and Siliconware Precision Industries among its primary suppliers.'},
+      {id:'fox',capSymbol:'2317.TW',name:'Foxconn (Hon Hai)',ticker:'2317 · TWSE',hq:'New Taipei, TW',country:'Taiwan',industry:'Electronics manufacturing',website:'foxconn.com',description:'Contract electronics manufacturer and major electronics assembly partner.'},
+      {id:'air',capSymbol:'AIR.PA',name:'Airbus',ticker:'AIR · Euronext Paris',hq:'Toulouse, FR',country:'France',industry:'Aerospace and defence',website:'airbus.com',description:'European group for commercial aircraft, defence and space.'},
+      {id:'saf',capSymbol:'SAF.PA',name:'Safran',ticker:'SAF · Euronext Paris',hq:'Paris, FR',country:'France',industry:'Aerospace propulsion and equipment',website:'safran-group.com',description:'Aircraft engines, equipment and defence electronics group.'},
+      {id:'tho',capSymbol:'HO.PA',name:'Thales',ticker:'HO · Euronext Paris',hq:'Paris, FR',country:'France',industry:'Defence electronics and avionics',website:'thalesgroup.com',description:'Defence, aerospace and digital-security electronics group.'},
+      {id:'ldo',capSymbol:'LDO.MI',name:'Leonardo',ticker:'LDO · Borsa Italiana',hq:'Rome, IT',country:'Italy',industry:'Aerospace and defence',website:'leonardo.com',description:'Italian aerospace, defence and security group.'},
+      {id:'rhm',capSymbol:'RHM.DE',name:'Rheinmetall',ticker:'RHM · XETRA',hq:'Düsseldorf, DE',country:'Germany',industry:'Defence and automotive technology',website:'rheinmetall.com',description:'German defence and automotive technology group.'},
+      {id:'sie',capSymbol:'SIE.DE',name:'Siemens',ticker:'SIE · XETRA',hq:'Munich, DE',country:'Germany',industry:'Industrial automation and software',website:'siemens.com',description:'Industrial automation, infrastructure and software group.'},
+      {id:'wistron',capSymbol:'3231.TW',name:'Wistron',ticker:'3231 · TWSE',hq:'New Taipei, TW',country:'Taiwan',industry:'Electronics manufacturing services',website:'wistron.com',description:'Electronics design and manufacturing services provider; named by NVIDIA as an assembly, testing and packaging contractor.'},
+      {id:'fabrinet',capSymbol:'FN',name:'Fabrinet',ticker:'FN · NYSE',hq:'Pathum Thani, TH',country:'Thailand',industry:'Optical, electronic and electromechanical manufacturing',website:'fabrinet.com',description:'Advanced optical and electronic manufacturing services provider; named by NVIDIA as a contractor for final-product assembly, testing and packaging.'},
+      {id:'gf',capSymbol:'GFS',name:'GlobalFoundries',ticker:'GFS · NASDAQ',hq:'Malta, US',country:'United States',industry:'Semiconductor foundry',website:'gf.com',description:'Specialty semiconductor foundry named by AMD and Qualcomm as a manufacturing foundry.'},
+      {id:'umc',capSymbol:'2303.TW',capSecTicker:'UMC',name:'United Microelectronics Corporation',ticker:'2303 · TWSE',hq:'Hsinchu, TW',country:'Taiwan',industry:'Semiconductor foundry',website:'umc.com',description:'Global semiconductor foundry; named by AMD as a foundry for programmable logic device ICs.'},
+      {id:'qcom',capSymbol:'QCOM',name:'Qualcomm',ticker:'QCOM · NASDAQ',hq:'San Diego, US',country:'United States',industry:'Semiconductors: mobile, RF, automotive and connectivity',website:'qualcomm.com',description:'Fabless semiconductor and wireless technology company with a disclosed global manufacturing and assembly network.'},
+      {id:'amkr',capSymbol:'AMKR',name:'Amkor Technology',ticker:'AMKR · NASDAQ',hq:'Tempe, US',country:'United States',industry:'Semiconductor packaging and test',website:'amkor.com',description:'Semiconductor packaging and test services provider named by Qualcomm as a primary assembly and test supplier.'},
+      {id:'aseh',capSymbol:'3711.TW',capSecTicker:'ASX',name:'ASE Technology Holding',ticker:'3711 · TWSE',hq:'Kaohsiung, TW',country:'Taiwan',industry:'Semiconductor assembly, packaging and test',website:'aseglobal.com',description:'Semiconductor assembly and test group; Qualcomm lists Advanced Semiconductor Engineering and Siliconware Precision Industries among its primary suppliers.'},
       {id:'stts',name:'STATS ChipPAC',ticker:'JCET Group subsidiary',hq:'Singapore',country:'Singapore',industry:'Semiconductor assembly and test',website:'statschippac.com',description:'Semiconductor assembly and test provider named by Qualcomm as a primary supplier; part of JCET Group.'},
-      {id:'tongfu',name:'Tongfu Microelectronics',ticker:'002156 · SZSE',hq:'Nantong, CN',country:'China',industry:'Semiconductor assembly and test',website:'tfme.com',description:'Semiconductor assembly, test and packaging company; AMD identifies its joint ventures with Tongfu as ATMP partners.'},
-      {id:'lam',name:'Lam Research',ticker:'LRCX · NASDAQ',hq:'Fremont, US',country:'United States',industry:'Semiconductor manufacturing equipment',website:'lamresearch.com',description:'Supplies wafer fabrication equipment and services; its FY2026 filing names Micron, Samsung, SK hynix and TSMC among significant customers.'},
-      {id:'lmt',name:'Lockheed Martin',ticker:'LMT · NYSE',hq:'Bethesda, US',country:'United States',industry:'Aerospace and defence',website:'lockheedmartin.com',description:'Aerospace and defence prime contractor and lead contractor for the F-35 programme.'},
-      {id:'noc',name:'Northrop Grumman',ticker:'NOC · NYSE',hq:'Falls Church, US',country:'United States',industry:'Aerospace and defence',website:'northropgrumman.com',description:'Aerospace and defence company; an F-35 programme partner supplying major aircraft structures and mission systems.'},
-      {id:'bae',name:'BAE Systems',ticker:'BA. · LSE',hq:'London, UK',country:'United Kingdom',industry:'Aerospace, defence and security',website:'baesystems.com',description:'Defence and aerospace group; an F-35 programme partner supplying structures and electronic warfare systems.'},
-      {id:'rtx',name:'RTX',ticker:'RTX · NYSE',hq:'Arlington, US',country:'United States',industry:'Aerospace and defence systems',website:'rtx.com',description:'Aerospace and defence group; its Pratt & Whitney and Collins businesses supply F-35 propulsion and aircraft systems.'},
-      {id:'rr',name:'Rolls-Royce Holdings',ticker:'RR. · LSE',hq:'London, UK',country:'United Kingdom',industry:'Aerospace propulsion and power systems',website:' rolls-royce.com'.trim(),description:'Aerospace and power systems group; its Trent XWB engines power Airbus A350 aircraft.'},
-      {id:'delta',name:'Delta Air Lines',ticker:'DAL · NYSE',hq:'Atlanta, US',country:'United States',industry:'Airlines',website:'delta.com',description:'Airline with a firm order for additional Airbus A330-900 and A350-900 aircraft in January 2026.'},
-      {id:'lufthansa',name:'Lufthansa Group',ticker:'LHA · XETRA',hq:'Cologne, DE',country:'Germany',industry:'Airlines and aviation services',website:'lufthansagroup.com',description:'Airline group with a firm order for 10 additional Airbus A350-900 aircraft in May 2026.'},
+      {id:'tongfu',capSymbol:'002156.SZ',name:'Tongfu Microelectronics',ticker:'002156 · SZSE',hq:'Nantong, CN',country:'China',industry:'Semiconductor assembly and test',website:'tfme.com',description:'Semiconductor assembly, test and packaging company; AMD identifies its joint ventures with Tongfu as ATMP partners.'},
+      {id:'lam',capSymbol:'LRCX',name:'Lam Research',ticker:'LRCX · NASDAQ',hq:'Fremont, US',country:'United States',industry:'Semiconductor manufacturing equipment',website:'lamresearch.com',description:'Supplies wafer fabrication equipment and services; its FY2026 filing names Micron, Samsung, SK hynix and TSMC among significant customers.'},
+      {id:'lmt',capSymbol:'LMT',name:'Lockheed Martin',ticker:'LMT · NYSE',hq:'Bethesda, US',country:'United States',industry:'Aerospace and defence',website:'lockheedmartin.com',description:'Aerospace and defence prime contractor and lead contractor for the F-35 programme.'},
+      {id:'noc',capSymbol:'NOC',name:'Northrop Grumman',ticker:'NOC · NYSE',hq:'Falls Church, US',country:'United States',industry:'Aerospace and defence',website:'northropgrumman.com',description:'Aerospace and defence company; an F-35 programme partner supplying major aircraft structures and mission systems.'},
+      {id:'bae',capSymbol:'BA.L',name:'BAE Systems',ticker:'BA. · LSE',hq:'London, UK',country:'United Kingdom',industry:'Aerospace, defence and security',website:'baesystems.com',description:'Defence and aerospace group; an F-35 programme partner supplying structures and electronic warfare systems.'},
+      {id:'rtx',capSymbol:'RTX',name:'RTX',ticker:'RTX · NYSE',hq:'Arlington, US',country:'United States',industry:'Aerospace and defence systems',website:'rtx.com',description:'Aerospace and defence group; its Pratt & Whitney and Collins businesses supply F-35 propulsion and aircraft systems.'},
+      {id:'rr',capSymbol:'RR.L',name:'Rolls-Royce Holdings',ticker:'RR. · LSE',hq:'London, UK',country:'United Kingdom',industry:'Aerospace propulsion and power systems',website:' rolls-royce.com'.trim(),description:'Aerospace and power systems group; its Trent XWB engines power Airbus A350 aircraft.'},
+      {id:'delta',capSymbol:'DAL',name:'Delta Air Lines',ticker:'DAL · NYSE',hq:'Atlanta, US',country:'United States',industry:'Airlines',website:'delta.com',description:'Airline with a firm order for additional Airbus A330-900 and A350-900 aircraft in January 2026.'},
+      {id:'lufthansa',capSymbol:'LHA.DE',name:'Lufthansa Group',ticker:'LHA · XETRA',hq:'Cologne, DE',country:'Germany',industry:'Airlines and aviation services',website:'lufthansagroup.com',description:'Airline group with a firm order for 10 additional Airbus A350-900 aircraft in May 2026.'},
       {id:'klm',name:'KLM Royal Dutch Airlines',ticker:'Part of Air France-KLM · AF.PA',hq:'Amstelveen, NL',country:'Netherlands',industry:'Airlines',website:'klm.com',description:'Airline within Air France-KLM; took delivery of its first Airbus A350-900 in October 2026.'}
     ];
 
@@ -778,7 +785,8 @@
               <input id="graph-filter" class="input" style="width:155px" placeholder="Find graph node…" value="${escapeHtml(state.graphFilter)}" aria-label="Find graph node">
             </div>
             <div id="graph" class="graph-frame" aria-label="Interactive company relationship graph"></div>
-            <div class="graph-legend"><span><i class="dot" style="background:var(--cyan)"></i>Supplier side</span><span><i class="dot" style="background:var(--blue)"></i>Customer side</span><span><i class="dot" style="background:var(--red)"></i>Competitor</span><span><i class="dot" style="background:var(--violet)"></i>Partner</span><span><i class="dot" style="background:var(--amber)"></i>Selected company / critical flag</span></div>
+            <div class="graph-legend"><span><i class="dot" style="background:var(--cyan)"></i>Supplier side</span><span><i class="dot" style="background:var(--blue)"></i>Customer side</span><span><i class="dot" style="background:var(--red)"></i>Competitor</span><span><i class="dot" style="background:var(--violet)"></i>Partner</span><span><i class="dot" style="background:var(--amber)"></i>Selected company / critical flag</span><span title="Node size scales logarithmically with market capitalization between 44px and 145px, recalculated for the companies currently visible."><span class="mcap-scale"><i style="height:5px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:17px"></i></span>Market cap: small → very large</span><span data-mcap-status class="muted"></span></div>
+            <div class="graph-legend" style="margin-top:-5px"><span class="muted">Node size reflects market capitalization (logarithmic scale), not the importance of a supplier relationship. Hover a node for its market cap and rank among the displayed companies. Private companies and companies without reliable data use a default smaller size and are marked unavailable.</span></div>
             <p class="footer-note">Arrows point from supplier to customer. Click a company node to open its profile. Indirect paths follow supply relationships only; competitors and partners are shown as direct links.</p>
           </section>
         </div>
@@ -832,60 +840,311 @@
       }
       return {nodes:[...nodes.values()],edges:[...edges.values()]};
     }
+    // -----------------------------------------------------------------------
+    // Market-capitalization-driven node sizing.
+    // Node sizes scale logarithmically between MCAP_MIN_SIZE and MCAP_MAX_SIZE
+    // using the market caps of the companies currently visible in the graph,
+    // so the scale recalculates whenever the visible set changes. Companies
+    // without reliable market-cap data (private companies, subsidiaries) get
+    // a clearly-defined fallback size and are marked as unavailable — values
+    // are never invented. Live data comes from the backend /api/marketcap
+    // endpoint (SEC EDGAR shares outstanding x live price, converted to USD),
+    // cached for 12h in the backend and in localStorage.
+    // -----------------------------------------------------------------------
+    const MCAP_MIN_SIZE = 44;
+    const MCAP_MAX_SIZE = 145;
+    const MCAP_FALLBACK_SIZE = 44;
+    const MCAP = { quotes:{}, requested:new Set(), queue:new Set(), timer:null, status:'idle', backendOk:null, failures:0, lastRanks:new Map() };
+    loadMcapCache();
+
+    function loadMcapCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('sci_mcap') || '{}');
+        const now = Date.now();
+        for (const [symbol, entry] of Object.entries(raw)) {
+          if (entry && entry.savedAt && now - entry.savedAt < 12*60*60*1000 && (Number(entry.mcapUsd) > 0 || Number(entry.mcapNative) > 0)) {
+            MCAP.quotes[symbol] = entry;
+            MCAP.requested.add(symbol);
+          }
+        }
+        if (Object.keys(MCAP.quotes).length) MCAP.status = 'ready';
+      } catch { /* corrupted cache is simply ignored */ }
+    }
+
+    function persistMcapQuote(symbol, quote) {
+      try {
+        const raw = JSON.parse(localStorage.getItem('sci_mcap') || '{}');
+        raw[symbol] = { mcapUsd: quote.mcapUsd ?? null, mcapNative: quote.mcapNative ?? null, currency: quote.currency || null, source: quote.source || null, asOf: quote.asOf || null, savedAt: Date.now() };
+        localStorage.setItem('sci_mcap', JSON.stringify(raw));
+      } catch { /* storage full or unavailable: caching is best-effort */ }
+    }
+
+    function mcapQuoteFor(companyId) {
+      const company = companyById[companyId];
+      return company && company.capSymbol ? MCAP.quotes[company.capSymbol] || null : null;
+    }
+
+    function mcapNumber(quote) {
+      if (!quote) return null;
+      const value = Number(quote.mcapUsd ?? quote.mcapNative);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
+
+    function mcapSizeFor(mcap, minCap, maxCap) {
+      if (!Number.isFinite(mcap) || mcap <= 0) return null;
+      if (!Number.isFinite(minCap) || !Number.isFinite(maxCap) || minCap <= 0 || maxCap <= minCap) return Math.round((MCAP_MIN_SIZE + MCAP_MAX_SIZE) / 2);
+      const lo = Math.log10(minCap), hi = Math.log10(maxCap);
+      const t = (Math.log10(mcap) - lo) / (hi - lo);
+      return Math.round(MCAP_MIN_SIZE + Math.max(0, Math.min(1, t)) * (MCAP_MAX_SIZE - MCAP_MIN_SIZE));
+    }
+
+    function fmtMcap(value) {
+      if (!Number.isFinite(value) || value <= 0) return null;
+      const units = [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+      for (const [divisor, suffix] of units) {
+        if (value >= divisor) {
+          const scaled = value / divisor;
+          const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+          return `$${scaled.toFixed(digits)}${suffix}`;
+        }
+      }
+      return `$${Math.round(value)}`;
+    }
+
+    function ensureMarketCaps(ids) {
+      if (MCAP.backendOk === false) return;
+      let added = false;
+      for (const id of ids) {
+        const company = companyById[id];
+        if (company && company.capSymbol && !MCAP.requested.has(company.capSymbol) && !MCAP.queue.has(company.capSymbol)) {
+          MCAP.queue.add(company.capSymbol);
+          added = true;
+        }
+      }
+      if (!added || MCAP.timer) return;
+      MCAP.timer = setTimeout(mcapFetchQueue, 180);
+    }
+
+    async function mcapFetchQueue() {
+      MCAP.timer = null;
+      const symbols = [...MCAP.queue];
+      MCAP.queue.clear();
+      if (!symbols.length) return;
+      const entries = symbols.map(symbol => {
+        const company = COMPANIES.find(row => row.capSymbol === symbol);
+        return { symbol, secTicker: (company && company.capSecTicker) || '' };
+      });
+      MCAP.status = 'loading';
+      updateMcapStatusNote();
+      try {
+        const query = `symbols=${encodeURIComponent(symbols.join(','))}&sec=${encodeURIComponent(entries.map(entry => entry.secTicker).join(','))}`;
+        const response = await fetch(`/api/marketcap?${query}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        for (const [symbol, quote] of Object.entries(payload.quotes || {})) {
+          MCAP.requested.add(symbol);
+          if (quote && mcapNumber(quote)) { MCAP.quotes[symbol] = quote; persistMcapQuote(symbol, quote); }
+        }
+        MCAP.backendOk = true;
+        MCAP.failures = 0;
+        MCAP.status = 'ready';
+      } catch (error) {
+        // One silent retry per session; after two failures stop hammering the
+        // endpoint (e.g. when the page is opened without the backend).
+        MCAP.failures += 1;
+        if (MCAP.failures >= 2) MCAP.backendOk = false;
+        else symbols.forEach(symbol => MCAP.requested.delete(symbol));
+        MCAP.status = 'error';
+        MCAP.error = error.message;
+      }
+      updateMcapStatusNote();
+      if (MCAP.status !== 'loading' && state.view === 'explorer') renderGraph();
+    }
+
+    function updateMcapStatusNote() {
+      const note = document.querySelector('[data-mcap-status]');
+      if (!note) return;
+      if (MCAP.status === 'loading') note.textContent = 'Loading live market capitalization data…';
+      else if (MCAP.backendOk === false) note.textContent = 'Market cap data unavailable — start the backend (node backend\\server.js) for live market caps.';
+      else if (MCAP.status === 'ready') note.textContent = 'Market caps: live data, 12h cache.';
+      else note.textContent = '';
+    }
+
+    function graphNodeDims(node, dims) {
+      const quote = mcapQuoteFor(node.id);
+      const mcap = mcapNumber(quote);
+      const size = (mcap != null && dims.domain) ? mcapSizeFor(mcap, dims.domain.min, dims.domain.max) : MCAP_FALLBACK_SIZE;
+      const width = size || MCAP_FALLBACK_SIZE;
+      return { w: width, h: Math.max(26, Math.round(width * 0.35)) };
+    }
+
     function renderGraph() {
       const container = document.getElementById('graph');
       if (!container) return;
       const model = buildGraphModel(state.selectedCompany);
+      ensureMarketCaps(model.nodes.map(node => node.id));
+
+      const visibleCaps = model.nodes.map(node => mcapNumber(mcapQuoteFor(node.id))).filter(value => value != null);
+      const domain = visibleCaps.length
+        ? { min: Math.min(...visibleCaps), max: Math.max(...visibleCaps) }
+        : null;
+      const dims = { domain, map: new Map() };
+      for (const node of model.nodes) dims.map.set(node.id, graphNodeDims(node, dims));
+
+      // Market-cap ranking among the companies currently displayed.
+      const ranked = model.nodes
+        .map(node => ({ id: node.id, mcap: mcapNumber(mcapQuoteFor(node.id)) }))
+        .filter(entry => entry.mcap != null)
+        .sort((a, b) => b.mcap - a.mcap);
+      const rankMap = new Map();
+      ranked.forEach((entry, index) => rankMap.set(entry.id, { rank: index + 1, total: ranked.length }));
+      MCAP.lastRanks = rankMap;
+
       const depthGroups = new Map();
       for (const node of model.nodes) {
-        if (node.side==='root') continue;
+        if (node.side === 'root') continue;
         const key = `${node.side}-${node.depth}`;
-        if (!depthGroups.has(key)) depthGroups.set(key,[]);
+        if (!depthGroups.has(key)) depthGroups.set(key, []);
         depthGroups.get(key).push(node);
       }
-      const maxDepth = Math.max(1,...model.nodes.map(node=>node.depth));
-      const maxColumnCount = Math.max(1,...[...depthGroups.values()].map(group=>group.length));
-      const width = Math.max(960, maxDepth*190*2+200);
-      const height = Math.max(470, maxColumnCount*94+110);
-      const centerX = width/2, centerY = height/2;
+      // Largest companies at the top of each column; unknown caps keep name order.
+      const bySizeThenName = (a, b) => {
+        const ca = mcapNumber(mcapQuoteFor(a.id)), cb = mcapNumber(mcapQuoteFor(b.id));
+        if (ca != null && cb != null && cb !== ca) return cb - ca;
+        if (ca != null) return -1;
+        if (cb != null) return 1;
+        return companyById[a.id].name.localeCompare(companyById[b.id].name);
+      };
+      const maxDepth = Math.max(1, ...model.nodes.map(node => node.depth));
+      const gapX = 96, gapY = 30, padding = 70;
+
+      // --- Horizontal placement: column widths adapt to node dimensions. ---
+      const colWidth = key => Math.max(...depthGroups.get(key).map(node => dims.map.get(node.id).w));
+      const rootDims = dims.map.get(state.selectedCompany);
+      const xOf = new Map();
+      function centerX0(rootW) { return rootW / 2 + padding; }
+      let minLeft = centerX0(rootDims.w), maxRight = centerX0(rootDims.w) + rootDims.w / 2;
+      let anchorX = centerX0(rootDims.w), halfPrev = rootDims.w / 2;
+      xOf.set(state.selectedCompany, anchorX);
+      let prevX = anchorX, prevHalf = halfPrev;
+      for (let depth = 1; depth <= maxDepth; depth++) {
+        const key = `downstream-${depth}`;
+        if (!depthGroups.has(key)) continue;
+        const width = colWidth(key);
+        const x = prevX + prevHalf + gapX + width / 2;
+        xOf.set(key, x);
+        maxRight = Math.max(maxRight, x + width / 2);
+        prevX = x; prevHalf = width / 2;
+      }
+      prevX = anchorX; prevHalf = halfPrev;
+      for (let depth = 1; depth <= maxDepth; depth++) {
+        const key = `upstream-${depth}`;
+        if (!depthGroups.has(key)) continue;
+        const width = colWidth(key);
+        const x = prevX - prevHalf - gapX - width / 2;
+        xOf.set(key, x);
+        minLeft = Math.min(minLeft, x - width / 2);
+        prevX = x; prevHalf = width / 2;
+      }
+      if (depthGroups.has('peer-1')) {
+        const width = colWidth('peer-1');
+        xOf.set('peer-1', anchorX);
+        minLeft = Math.min(minLeft, anchorX - width / 2);
+        maxRight = Math.max(maxRight, anchorX + width / 2);
+      }
+
+      // --- Vertical placement: stack nodes by height with guaranteed gaps. ---
+      const columnTotal = key => {
+        const group = depthGroups.get(key);
+        return group.reduce((sum, node) => sum + dims.map.get(node.id).h, 0) + gapY * Math.max(0, group.length - 1);
+      };
+      const peerGroup = depthGroups.get('peer-1') || [];
+      const peersAbove = peerGroup.slice(0, Math.ceil(peerGroup.length / 2));
+      const peersBelow = peerGroup.slice(Math.ceil(peerGroup.length / 2));
+      const peersTotal = peerGroup.reduce((sum, node) => sum + dims.map.get(node.id).h, 0);
+      const sideTotal = Math.max(0, ...[...depthGroups.keys()].filter(key => !key.startsWith('peer')).map(columnTotal));
+      const height = Math.max(470, sideTotal + 130, peersTotal + rootDims.h + gapY * (peerGroup.length + 1) + 140);
+      const width = Math.max(960, maxRight - minLeft + padding * 2);
+      const shiftX = width / 2 - (minLeft + maxRight) / 2;
+      const centerX = width / 2, centerY = height / 2;
       const positions = new Map();
-      positions.set(state.selectedCompany,{x:centerX,y:centerY});
-      for (const [key,group] of depthGroups) {
-        const [side,depthText] = key.split('-'); const depth = Number(depthText);
-        group.sort((a,b)=>companyById[a.id].name.localeCompare(companyById[b.id].name));
-        const x = side==='upstream' ? centerX-depth*190 : side==='downstream' ? centerX+depth*190 : centerX;
-        group.forEach((node,index)=>{
-          let y;
-          if (side==='peer') y = 55 + index*88;
-          else y = (height/(group.length+1))*(index+1);
-          positions.set(node.id,{x,y});
+      positions.set(state.selectedCompany, { x: anchorX + shiftX, y: centerY });
+      for (const [key, group] of depthGroups) {
+        group.sort(bySizeThenName);
+        const x = xOf.get(key) + shiftX;
+        if (key === 'peer-1') {
+          let above = 26;
+          peersAbove.forEach(node => {
+            const d = dims.map.get(node.id);
+            positions.set(node.id, { x, y: above + d.h / 2 });
+            above += d.h + gapY;
+          });
+          let below = height - 26;
+          peersBelow.forEach(node => {
+            const d = dims.map.get(node.id);
+            positions.set(node.id, { x, y: below - d.h / 2 });
+            below -= d.h + gapY;
+          });
+          continue;
+        }
+        const total = columnTotal(key);
+        let cursor = (height - total) / 2;
+        group.forEach(node => {
+          const d = dims.map.get(node.id);
+          positions.set(node.id, { x, y: cursor + d.h / 2 });
+          cursor += d.h + gapY;
         });
       }
-      const edgeMarkup = model.edges.map(edge=>{
-        const start=positions.get(edge.from), end=positions.get(edge.to);
+
+      // --- Edges connect to node borders so lines stay attached at any size. ---
+      const anchorOn = (fromId, toId) => {
+        const from = positions.get(fromId), to = positions.get(toId), d = dims.map.get(fromId);
+        if (!from || !to || !d) return null;
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const hw = d.w / 2 + 2, hh = d.h / 2 + 2;
+        if (!dx && !dy) return { x: from.x + hw, y: from.y };
+        const sx = dx ? hw / Math.abs(dx) : Infinity;
+        const sy = dy ? hh / Math.abs(dy) : Infinity;
+        const t = Math.min(sx, sy);
+        return { x: from.x + dx * t, y: from.y + dy * t };
+      };
+      const edgeMarkup = model.edges.map(edge => {
+        const start = anchorOn(edge.from, edge.to), end = anchorOn(edge.to, edge.from);
         if (!start || !end) return '';
-        const dx=end.x-start.x, bend=Math.max(35,Math.abs(dx)*.35);
-        const c1x=start.x+(dx>=0?bend:-bend), c2x=end.x-(dx>=0?bend:-bend);
-        const cls=edge.kind==='supply'?'supply':edge.kind;
-        const marker=edge.kind==='supply'?'url(#supply-arrow)':'';
-        return `<path class="graph-edge ${cls} ${edge.rel.critical?'critical':''}" d="M ${start.x} ${start.y} C ${c1x} ${start.y}, ${c2x} ${end.y}, ${end.x} ${end.y}" ${marker?`marker-end="${marker}"`:''}><title>${escapeHtml(edge.rel.product)}</title></path>`;
+        const dx = end.x - start.x, bend = Math.max(35, Math.abs(dx) * .35);
+        const c1x = start.x + (dx >= 0 ? bend : -bend), c2x = end.x - (dx >= 0 ? bend : -bend);
+        const cls = edge.kind === 'supply' ? 'supply' : edge.kind;
+        const marker = edge.kind === 'supply' ? 'url(#supply-arrow)' : '';
+        return `<path class="graph-edge ${cls} ${edge.rel.critical ? 'critical' : ''}" d="M ${start.x} ${start.y} C ${c1x} ${start.y}, ${c2x} ${end.y}, ${end.x} ${end.y}" ${marker ? `marker-end="${marker}"` : ''}><title>${escapeHtml(edge.rel.product)}</title></path>`;
       }).join('');
-      const nodeMarkup = model.nodes.map(node=>{
-        const company=companyById[node.id], pos=positions.get(node.id);
-        const roleLabel=node.side==='root'?'SELECTED':node.role.toUpperCase();
-        const name=company.name.length>19?company.name.slice(0,17)+'…':company.name;
-        return `<g class="graph-node ${node.side==='root'?'root':node.role}" data-node-id="${escapeHtml(node.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(company.name)} profile" transform="translate(${pos.x-72},${pos.y-25})">
-          <rect width="144" height="50" rx="8"></rect>
-          <text x="72" y="21" text-anchor="middle" font-size="12" font-weight="650">${escapeHtml(name)}</text>
-          <text class="sub" x="72" y="37" text-anchor="middle">${escapeHtml(roleLabel)} · ${node.depth===0?'ROOT':`TIER ${node.depth}`}</text>
+
+      const nodeMarkup = model.nodes.map(node => {
+        const company = companyById[node.id], pos = positions.get(node.id), d = dims.map.get(node.id);
+        const roleLabel = node.side === 'root' ? 'SELECTED' : String(node.role || '').toUpperCase();
+        const tierLabel = node.depth === 0 ? 'ROOT' : `TIER ${node.depth}`;
+        const nameFont = d.w < 70 ? 9.5 : 12;
+        const maxNameChars = Math.max(3, Math.floor((d.w - 14) / (nameFont * 0.58)));
+        const name = company.name.length > maxNameChars ? company.name.slice(0, Math.max(1, maxNameChars - 1)).trimEnd() + '…' : company.name;
+        const quote = mcapQuoteFor(node.id), mcap = mcapNumber(quote);
+        let sub = `${roleLabel} · ${tierLabel}`;
+        if (d.h >= 40) sub += ` · ${mcap != null ? (fmtMcap(mcap) || 'CAP N/A') : 'CAP N/A'}`;
+        const subMax = Math.max(3, Math.floor((d.w - 10) / 5.3));
+        const subText = sub.length > subMax ? sub.slice(0, Math.max(1, subMax - 1)).trimEnd() + '…' : sub;
+        const showSub = d.h >= 34;
+        const nameY = showSub ? Math.round(d.h * 0.42) : Math.round(d.h / 2 + nameFont * 0.35);
+        const subY = Math.round(d.h * 0.78);
+        return `<g class="graph-node ${node.side === 'root' ? 'root' : node.role}" data-node-id="${escapeHtml(node.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(company.name)} profile" transform="translate(${pos.x - d.w / 2},${pos.y - d.h / 2})">
+          <rect width="${d.w}" height="${d.h}" rx="8"></rect>
+          <text x="${d.w / 2}" y="${nameY}" text-anchor="middle" font-size="${nameFont}" font-weight="650">${escapeHtml(name)}</text>
+          ${showSub ? `<text class="sub" x="${d.w / 2}" y="${subY}" text-anchor="middle">${escapeHtml(subText)}</text>` : ''}
         </g>`;
       }).join('');
       const svg = `<svg class="graph-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Relationship graph for ${escapeHtml(companyById[state.selectedCompany].name)}">
         <defs><marker id="supply-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2589a1"></path></marker></defs>
         ${edgeMarkup}${nodeMarkup}</svg>`;
-      container.innerHTML = model.nodes.length===1
+      container.innerHTML = model.nodes.length === 1
         ? `<div class="empty"><strong>No visible relationships at these settings</strong>Try enabling another relationship type or increasing the supply-chain depth.</div>`
-        : svg;
+        : svg + '<div id="graph-tip" class="graph-tip" hidden></div>';
       applyGraphSearch();
     }
     function applyGraphSearch() {
@@ -1120,6 +1379,67 @@
       }).join('');
     }
 
+    // -----------------------------------------------------------------------
+    // Graph node hover tooltip: company, ticker, live market cap and its rank
+    // among the companies currently displayed.
+    // -----------------------------------------------------------------------
+    let graphTipTarget = null;
+    function graphTipHtml(companyId) {
+      const company = companyById[companyId];
+      if (!company) return '';
+      const quote = mcapQuoteFor(companyId);
+      const rankInfo = MCAP.lastRanks.get(companyId);
+      const capLine = quote && mcapNumber(quote) != null
+        ? `Market Cap: <span class="cap-line">${quote.mcapUsd != null ? fmtMcap(quote.mcapUsd) : `${fmtMcap(quote.mcapNative)} ${escapeHtml(quote.currency || '')}`}</span>${quote.mcapUsd == null ? ' <span class="muted">(not converted to USD)</span>' : ''}`
+        : 'Market Cap: <span class="muted">unavailable — default node size</span>';
+      const detail = quote ? `<span class="muted">${escapeHtml(String(quote.source || 'market data'))} · as of ${escapeHtml(String(quote.asOf || 'n/a'))}${quote.sharesAsOf ? ` · shares as of ${escapeHtml(String(quote.sharesAsOf))}` : ''}</span>` : '';
+      const rankLine = rankInfo ? `Rank: #${rankInfo.rank} of ${rankInfo.total} displayed companies` : '';
+      return `<strong>${escapeHtml(company.name)}</strong><br>${escapeHtml(company.ticker || '')}<br>${capLine}<br>${rankLine}${detail ? `<br>${detail}` : ''}<div class="muted" style="margin-top:5px">Node size reflects market capitalization, not the importance of a supplier relationship.</div>`;
+    }
+    function moveGraphTip(event) {
+      const tip = document.getElementById('graph-tip');
+      if (!tip || tip.hidden) return;
+      const frame = tip.parentElement;
+      if (!frame || !frame.getBoundingClientRect) return;
+      const rect = frame.getBoundingClientRect();
+      let x = event.clientX - rect.left + frame.scrollLeft + 14;
+      let y = event.clientY - rect.top + frame.scrollTop + 14;
+      const w = tip.offsetWidth || 210, h = tip.offsetHeight || 100;
+      x = Math.min(Math.max(6, x), Math.max(6, rect.width - w - 10));
+      y = Math.min(Math.max(6, y), Math.max(6, rect.height - h - 10));
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+    function showGraphTip(node, event) {
+      const container = document.getElementById('graph');
+      if (!container) return;
+      let tip = document.getElementById('graph-tip');
+      if (!tip) {
+        tip = document.createElement('div');
+        tip.id = 'graph-tip';
+        tip.className = 'graph-tip';
+        container.appendChild(tip);
+      }
+      tip.innerHTML = graphTipHtml(node.dataset.nodeId);
+      tip.hidden = false;
+      moveGraphTip(event);
+    }
+    function hideGraphTip() {
+      const tip = document.getElementById('graph-tip');
+      if (tip) tip.hidden = true;
+      graphTipTarget = null;
+    }
+    document.addEventListener('mouseover', event => {
+      const node = event.target && event.target.closest ? event.target.closest('.graph-node') : null;
+      if (node && node !== graphTipTarget) { graphTipTarget = node; showGraphTip(node, event); }
+      else if (!node && graphTipTarget) hideGraphTip();
+    });
+    document.addEventListener('mousemove', event => { if (graphTipTarget) moveGraphTip(event); });
+    document.addEventListener('mouseout', event => {
+      const node = event.target && event.target.closest ? event.target.closest('.graph-node') : null;
+      if (graphTipTarget && (!node || node !== graphTipTarget)) hideGraphTip();
+    });
+
     document.addEventListener('click', event => {
       const openButton=event.target.closest('[data-open-company]');
       if (openButton) { openCompany(openButton.dataset.openCompany); return; }
@@ -1281,7 +1601,7 @@
     function dbSnapshot() {
       return {
         companies: COMPANIES.map(company => ({ id:company.id, name:company.name, ticker:company.ticker, country:company.country, industry:company.industry, description:company.description })),
-        relationships: RELATIONSHIPS.map(rel => ({ id:rel.id, type:rel.type, supplierId:rel.supplierId, customerId:rel.customerId, companyA:rel.companyA, companyB:rel.companyB, product:rel.product, assessment:rel.assessment, evidenceStatus:rel.evidenceStatus, evidenceNote:rel.evidenceNote })),
+        relationships: RELATIONSHIPS.map(rel => ({ id:rel.id, type:rel.type, supplierId:rel.supplierId, customerId:rel.customerId, companyA:rel.companyA, companyB:rel.companyB, product:rel.product, assessment:rel.assessment, evidenceStatus:rel.evidenceStatus, evidenceNote:rel.evidenceNote, sourceId:rel.sourceId })),
         sources: SOURCES
       };
     }
@@ -1388,10 +1708,21 @@
       </div>`;
     }
 
+    // AI diagram nodes also adopt the market-cap sizing system (width only,
+    // fixed row height, clamped so the compact diagram never overlaps).
+    function aiNodeWidthFor(name) {
+      const dbId = aiResolveDbId(name);
+      const quote = dbId ? mcapQuoteFor(dbId) : null;
+      const mcap = mcapNumber(quote);
+      if (mcap == null) return 150;
+      return Math.max(95, Math.min(190, Math.round(mcapSizeFor(mcap, 1e9, 4e12) * 1.3)));
+    }
+
     function aiRelationshipDiagram(report) {
       const rels = (report.relationships || []).filter(rel => rel.from && rel.to);
       if (!rels.length) return '';
       const subjectName = report.subject?.name || null;
+      ensureMarketCaps([...new Set(rels.flatMap(rel => [rel.from, rel.to]).map(name => aiResolveDbId(name)).filter(Boolean))]);
       const nodeIds = new Map();
       const nodeOf = name => {
         if (!nodeIds.has(name)) nodeIds.set(name, { name, suppliers:[], customers:[], others:[] });
@@ -1407,12 +1738,17 @@
         }
       }
       const subject = subjectName ? nodeOf(subjectName) : null;
-      const nodeBox = (name, x, y, cls, width = 150) =>
-        `<g class="graph-node ${cls}" transform="translate(${x - width / 2},${y - 19})"><rect width="${width}" height="38" rx="8"></rect><text x="${width / 2}" y="24" text-anchor="middle" font-size="11" font-weight="650">${escapeHtml(name.length > 21 ? name.slice(0, 19) + '…' : name)}</text></g>`;
+      const nodeBox = (name, x, y, cls, width) => {
+        const w = Math.max(80, Math.min(200, width || aiNodeWidthFor(name)));
+        const maxChars = Math.max(4, Math.floor((w - 14) / 6.2));
+        const label = name.length > maxChars ? name.slice(0, Math.max(1, maxChars - 1)).trimEnd() + '…' : name;
+        return `<g class="graph-node ${cls}" transform="translate(${x - w / 2},${y - 19})"><rect width="${w}" height="38" rx="8"></rect><text x="${w / 2}" y="24" text-anchor="middle" font-size="11" font-weight="650">${escapeHtml(label)}</text></g>`;
+      };
       let svg = '';
       if (subject) {
-        const left = subject.suppliers.slice(0, 5);
-        const right = subject.customers.slice(0, 5);
+        // Suppliers point AT the subject (rel.to === subject); customers point away from it.
+        const left = rels.filter(rel => rel.type === 'supply' && rel.to === subjectName).slice(0, 5);
+        const right = rels.filter(rel => rel.type === 'supply' && rel.from === subjectName).slice(0, 5);
         const others = rels.filter(rel => rel.to !== subjectName && rel.from !== subjectName).slice(0, 4);
         const rowCount = Math.max(left.length, right.length, 1);
         const height = Math.max(180, rowCount * 62 + 40);
